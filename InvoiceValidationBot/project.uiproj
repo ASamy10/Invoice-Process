@@ -1,0 +1,6 @@
+{
+  "Name": "InvoiceValidationBot",
+  "ProjectType": "Process",
+  "Description": " Automated Supplier Invoice Validation",
+  "MainFile": "Main.xaml"
+}
