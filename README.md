@@ -92,10 +92,10 @@ The robot evaluates rules in strict order (`BR-01` -> `BR-02` -> `BR-03`) and **
 | **BE-02** | Unknown vendor | `BR-02` fails (`Vendor` not approved) | Robot writes `HOLD` (`Unknown vendor`) and continues. Ahmed verifies vendor details against the approved list or returns the invoice to the supplier. |
 | **BE-03** | Amount differs by more than 2% | `BR-03` fails (`|InvoiceTotal - POTotal| > 2%` of `POTotal`) | Robot writes `HOLD` (`Amount differs from PO by more than 2%`) and continues. Ahmed reconciles totals with the supplier or rejects the invoice. |
 
-### System Exceptions (`SE`) — Defined in PDD v1.0
+### System Exceptions (`SE`)
 | ID | Error | Detection | Recovery Protocol |
 | :--- | :--- | :--- | :--- |
-| **SE-01** | Input cannot be read | Missing, locked, or malformed `invoices.xlsx` / sheet | Wait 5 seconds and retry once if locked; otherwise stop, log file name and error, and alert operator/builder. |
+| **SE-01** | Input cannot be read | Empty, missing, locked, or malformed `invoices.xlsx` / sheet | **Implemented in bot:** Before reading `invoices.xlsx`, `If the invoices file is empty` checks `New System.IO.FileInfo(inputPath).Length = 0`; if true, logs an `Error` message (`"Empty Excel File"`) and halts without writing `output.xlsx`. Per PDD v1.0, locked files wait 5 seconds and retry once before alerting the operator/builder. |
 | **SE-02** | Input value cannot be processed | Non-numeric totals or `POTotal <= 0` | Stop and log the invoice number and offending field separately from business `HOLD` reasons. |
 | **SE-03** | Output cannot be saved | Missing folder, access denied, locked `output.xlsx`, or full disk | Wait 5 seconds and retry once if locked; report success only after `output.xlsx` is saved. |
 
@@ -139,11 +139,12 @@ Implemented in [`InvoiceValidationBot/Main.xaml`](InvoiceValidationBot/Main.xaml
   - `invoiceTotal`, `poTotal` (`Decimal`) — prevents floating-point rounding drift on exact `2%` comparisons (`0.02D`)
 
 ### Workflow Execution Flow
-1. **Read Input:** `Read Range` loads `Input\invoices.xlsx` (`Invoices` sheet) into `dtInvoices`.
-2. **Iterate Rows:** `For Each Row in Data Table` extracts column values into typed variables.
-3. **Evaluate Rules:** Nested `If` activities (`BR-01 - Check Missing PO`, `BR-02 - Check Approved Vendor`, `BR-03 - Check Amount Difference`) assign `status` and `reason`.
-4. **Track & Log Row:** `Update Invoice Counters` increments `readyCount` or `holdCount`; `Log Invoice Result` writes the per-invoice audit line.
-5. **Write Output & Summary:** `Write Range` persists `dtInvoices` (including `Status` and `Reason`) to `Output\output.xlsx`, followed by `Log Status Count`.
+1. **Pre-Read Empty File Check:** `If the invoices file is empty` evaluates `New System.IO.FileInfo(inputPath).Length = 0`. If empty, `Log Message : Error Empty File` logs `"Empty Excel File"` at `Error` level and stops processing.
+2. **Read Input:** If non-empty, `Read Range` loads `Input\invoices.xlsx` (`Invoices` sheet) into `dtInvoices`, and `Add Data Column` appends `Status` and `Reason`.
+3. **Iterate Rows:** `For Each Row in Data Table` extracts column values into typed variables.
+4. **Evaluate Rules:** Nested `If` activities (`BR-01 - Check Missing PO`, `BR-02 - Check Approved Vendor`, `BR-03 - Check Amount Difference`) assign `status` and `reason`.
+5. **Track & Log Row:** `Update Invoice Counters` increments `readyCount` or `holdCount`; `Log Invoice Result` writes the per-invoice audit line.
+6. **Write Output & Summary:** `Write Range` persists `dtInvoices` (including `Status` and `Reason`) to `Output\output.xlsx`, followed by `Log Status Count`.
 
 ---
 

@@ -21628,9 +21628,9 @@
     "restore": {
       "projectUniqueName": "InvoiceValidationBot",
       "projectName": "InvoiceValidationBot",
-      "projectPath": "C:\\Users\\a7mad\\Desktop\\InvoiceValidationBot\\.local",
+      "projectPath": "C:\\Users\\a7mad\\Desktop\\Invoice-Process\\InvoiceValidationBot\\.local",
       "packagesPath": "C:\\Users\\a7mad\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\a7mad\\Desktop\\InvoiceValidationBot\\.local",
+      "outputPath": "C:\\Users\\a7mad\\Desktop\\Invoice-Process\\InvoiceValidationBot\\.local",
       "UsingMicrosoftNETSdk": false,
       "fallbackFolders": [
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
